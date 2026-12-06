@@ -1,0 +1,10 @@
+{
+  "name": "campus-room-windows",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "report": "node src/cli.js data/day.json out"
+  },
+  "engines": {"node": ">=22"}
+}
