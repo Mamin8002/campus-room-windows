@@ -1,0 +1,29 @@
+name: Project CI
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Подобрать аудитории по расписанию
+        run: npm run report
+      - name: Опубликовать отчёт и данные для скачивания
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="report-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          cp out/report.md "$RUNNER_TEMP/notes.md"
+          echo >> "$RUNNER_TEMP/notes.md"
+          echo "Исходный коммит: \`${GITHUB_SHA}\` · [Журнал генерации]($run_url)" >> "$RUNNER_TEMP/notes.md"
+          gh release create "$tag" out/report.md out/windows.json --target "$GITHUB_SHA" --title "Свободные аудитории · запуск #${GITHUB_RUN_NUMBER}" --notes-file "$RUNNER_TEMP/notes.md"
+          cat out/report.md >> "$GITHUB_STEP_SUMMARY"
+          echo "[Открыть выпуск](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/$tag)" >> "$GITHUB_STEP_SUMMARY"
